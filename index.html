@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F0F1A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="TaskFlow — Your personal productivity companion" />
+  <title>TaskFlow</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Animated background -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- App Container -->
+  <div id="app">
+
+    <!-- ==================== AUTH PAGE ==================== -->
+    <div id="page-auth" class="page active">
+      <div class="auth-container">
+        <div class="auth-logo">
+          <div class="logo-icon">✦</div>
+          <h1 class="logo-text">TaskFlow</h1>
+          <p class="logo-sub">Your personal productivity companion</p>
+        </div>
+
+        <div class="auth-card glass-card">
+          <!-- Tab Switch -->
+          <div class="auth-tabs">
+            <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</button>
+            <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</button>
+            <div class="tab-indicator" id="tab-indicator"></div>
+          </div>
+
+          <!-- Login Form -->
+          <form id="form-login" class="auth-form" onsubmit="handleLogin(event)">
+            <div class="input-group">
+              <span class="input-icon">✉</span>
+              <input type="email" id="login-email" placeholder="Email address" required autocomplete="email" />
+            </div>
+            <div class="input-group">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="login-password" placeholder="Password" required autocomplete="current-password" />
+              <button type="button" class="toggle-pw" onclick="togglePassword('login-password', this)">👁</button>
+            </div>
+            <div class="auth-options">
+              <label class="checkbox-label">
+                <input type="checkbox" id="remember-me" />
+                <span class="checkmark"></span>
+                Remember me
+              </label>
+            </div>
+            <div id="login-error" class="error-msg"></div>
+            <button type="submit" class="btn-primary" id="btn-login">
+              <span>Sign In</span>
+              <div class="btn-loader hidden"></div>
+            </button>
+          </form>
+
+          <!-- Signup Form -->
+          <form id="form-signup" class="auth-form hidden" onsubmit="handleSignup(event)">
+            <div class="input-group">
+              <span class="input-icon">👤</span>
+              <input type="text" id="signup-name" placeholder="Full name" required autocomplete="name" />
+            </div>
+            <div class="input-group">
+              <span class="input-icon">✉</span>
+              <input type="email" id="signup-email" placeholder="Email address" required autocomplete="email" />
+            </div>
+            <div class="input-group">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="signup-password" placeholder="Password (min 6 chars)" required minlength="6" autocomplete="new-password" />
+              <button type="button" class="toggle-pw" onclick="togglePassword('signup-password', this)">👁</button>
+            </div>
+            <div class="input-group">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="signup-confirm" placeholder="Confirm password" required autocomplete="new-password" />
+            </div>
+            <div id="signup-error" class="error-msg"></div>
+            <button type="submit" class="btn-primary" id="btn-signup">
+              <span>Create Account</span>
+              <div class="btn-loader hidden"></div>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TODO PAGE ==================== -->
+    <div id="page-todos" class="page hidden">
+      <header class="app-header glass-card">
+        <div class="header-left">
+          <div class="header-greeting" id="todo-greeting">Good morning!</div>
+          <div class="header-sub" id="todo-date"></div>
+        </div>
+        <div class="header-right">
+          <button class="template-trigger-btn" id="template-trigger-btn" onclick="openTemplateDrawer()" title="Daily Templates">
+            <span class="tpl-icon">⚡</span>
+            <span class="tpl-badge hidden" id="tpl-badge">0</span>
+          </button>
+          <div class="header-avatar" id="header-avatar" onclick="navigateTo('profile')"></div>
+        </div>
+      </header>
+
+      <!-- Stats bar -->
+      <div class="stats-bar glass-card">
+        <div class="stat-item">
+          <span class="stat-num" id="stat-total">0</span>
+          <span class="stat-label">Total</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num" id="stat-active">0</span>
+          <span class="stat-label">Active</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num" id="stat-done">0</span>
+          <span class="stat-label">Done</span>
+        </div>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="filter-tabs glass-card">
+        <button class="filter-tab active" data-filter="all" onclick="setFilter('all', this)">All</button>
+        <button class="filter-tab" data-filter="active" onclick="setFilter('active', this)">Active</button>
+        <button class="filter-tab" data-filter="completed" onclick="setFilter('completed', this)">Done</button>
+      </div>
+
+      <!-- Daily Template Quick-Chips -->
+      <div class="tpl-chips-row" id="tpl-chips-row"></div>
+
+      <!-- Todo List -->
+      <div class="todo-list" id="todo-list">
+        <div class="empty-state" id="empty-state">
+          <div class="empty-icon">📋</div>
+          <p>No tasks yet. Add one below!</p>
+        </div>
+      </div>
+
+      <!-- Add Task FAB -->
+      <div class="add-task-bar glass-card">
+        <input type="text" id="new-task-input" placeholder="Add a new task..." maxlength="120"
+          onkeydown="if(event.key==='Enter') addTask()" />
+        <button class="add-task-btn" onclick="addTask()" id="btn-add-task">
+          <span>+</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== PROFILE PAGE ==================== -->
+    <div id="page-profile" class="page hidden">
+      <header class="app-header glass-card">
+        <button class="back-btn" onclick="navigateTo('todos')">← Back</button>
+        <span class="header-title">My Profile</span>
+        <button class="edit-toggle-btn" id="edit-toggle-btn" onclick="toggleEditMode()">Edit</button>
+      </header>
+
+      <div class="profile-hero glass-card">
+        <div class="profile-avatar-large" id="profile-avatar-large"></div>
+        <h2 class="profile-name" id="profile-display-name"></h2>
+        <p class="profile-email" id="profile-display-email"></p>
+        <p class="profile-joined" id="profile-display-joined"></p>
+      </div>
+
+      <!-- Color Picker (shown in edit mode) -->
+      <div class="color-picker-section glass-card hidden" id="color-picker-section">
+        <p class="section-label">Avatar Color</p>
+        <div class="color-swatches" id="color-swatches"></div>
+      </div>
+
+      <!-- Profile Details -->
+      <div class="profile-details glass-card">
+        <p class="section-label">Personal Info</p>
+
+        <div class="profile-field">
+          <label class="field-label">Full Name</label>
+          <input type="text" class="field-input" id="field-name" disabled />
+        </div>
+        <div class="profile-field">
+          <label class="field-label">Username</label>
+          <input type="text" class="field-input" id="field-username" disabled placeholder="@username" />
+        </div>
+        <div class="profile-field">
+          <label class="field-label">Bio</label>
+          <textarea class="field-input field-textarea" id="field-bio" disabled placeholder="Tell us about yourself..."></textarea>
+        </div>
+      </div>
+
+      <!-- Change Password -->
+      <div class="profile-details glass-card" id="change-pw-section">
+        <p class="section-label">Change Password</p>
+        <div class="profile-field">
+          <label class="field-label">Current Password</label>
+          <input type="password" class="field-input" id="field-cur-pw" placeholder="Current password" />
+        </div>
+        <div class="profile-field">
+          <label class="field-label">New Password</label>
+          <input type="password" class="field-input" id="field-new-pw" placeholder="New password" />
+        </div>
+        <div id="pw-change-msg" class="error-msg"></div>
+        <button class="btn-secondary" onclick="changePassword()">Update Password</button>
+      </div>
+
+      <!-- Save & Logout -->
+      <div class="profile-actions">
+        <button class="btn-primary hidden" id="btn-save-profile" onclick="saveProfile()">Save Changes</button>
+        <button class="btn-logout" onclick="logout()">
+          <span>🚪</span> Logout
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /app -->
+
+  <!-- ==================== TEMPLATES DRAWER ==================== -->
+  <div class="drawer-overlay" id="drawer-overlay" onclick="closeTemplateDrawer()"></div>
+  <div class="templates-drawer glass-card" id="templates-drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-header">
+      <div class="drawer-title">
+        <span class="drawer-title-icon">⚡</span>
+        <span>Daily Templates</span>
+      </div>
+      <button class="drawer-close" onclick="closeTemplateDrawer()">✕</button>
+    </div>
+    <p class="drawer-subtitle">Save tasks you repeat every day — tap any chip to instantly add it to today's list.</p>
+
+    <!-- Add new template -->
+    <div class="tpl-input-row">
+      <input type="text" id="new-tpl-input" class="tpl-add-input" placeholder="e.g. Morning workout, Review emails…" maxlength="100"
+        onkeydown="if(event.key==='Enter') saveTemplate()" />
+      <button class="tpl-add-btn" onclick="saveTemplate()">Save</button>
+    </div>
+
+    <!-- Template list -->
+    <div class="tpl-list" id="tpl-list">
+      <div class="tpl-empty" id="tpl-empty">
+        <span style="font-size:32px">⚡</span>
+        <p>No templates yet.<br/>Add your first daily task above!</p>
+      </div>
+    </div>
+
+    <!-- Add all to today -->
+    <button class="btn-primary tpl-add-all-btn" id="tpl-add-all-btn" onclick="addAllTemplatesToToday()">
+      ＋ Add All to Today's Tasks
+    </button>
+  </div>
+
+  <!-- Bottom Nav (shown when logged in) -->
+  <nav class="bottom-nav glass-card" id="bottom-nav">
+    <button class="nav-item active" id="nav-todos" onclick="navigateTo('todos')">
+      <span class="nav-icon">✓</span>
+      <span class="nav-label">Tasks</span>
+    </button>
+    <button class="nav-item" id="nav-profile" onclick="navigateTo('profile')">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">Profile</span>
+    </button>
+  </nav>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/todos.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/templates.js"></script>
+  <script>
+    // Register Service Worker for offline PWA support
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+
+</body>
+</html>
