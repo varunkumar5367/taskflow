@@ -2,8 +2,8 @@
   "name": "TaskFlow",
   "short_name": "TaskFlow",
   "description": "Your personal productivity companion — to-do lists, daily templates, and more.",
-  "start_url": "/index.html",
-  "scope": "/",
+  "start_url": "/taskflow/index.html",
+  "scope": "/taskflow/",
   "display": "standalone",
   "background_color": "#0F0F1A",
   "theme_color": "#6C63FF",
@@ -30,7 +30,7 @@
       "name": "Add Task",
       "short_name": "Add Task",
       "description": "Go straight to your task list",
-      "url": "/index.html",
+      "url": "/taskflow/index.html",
       "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
     }
   ]
