@@ -1,14 +1,14 @@
 // TaskFlow Service Worker — Offline Support
 const CACHE_NAME = 'taskflow-v1';
 const ASSETS = [
-  '/',
-  '/index.html',
-  '/css/style.css',
-  '/js/app.js',
-  '/js/auth.js',
-  '/js/todos.js',
-  '/js/profile.js',
-  '/js/templates.js',
+  '/taskflow/',
+  '/taskflow/index.html',
+  '/taskflow/css/style.css',
+  '/taskflow/js/app.js',
+  '/taskflow/js/auth.js',
+  '/taskflow/js/todos.js',
+  '/taskflow/js/profile.js',
+  '/taskflow/js/templates.js',
   'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap',
 ];
 
